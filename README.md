@@ -79,7 +79,7 @@ sudo udevadm trigger
 cd ~/ros2_ws/src
 git clone https://github.com/VAULT-Localization/VAULT.git
 cd ~/ros2_ws
-vcs import src < src/whisper_ros/dependencies.repos
+vcs import src < src/VAULT/dependencies.repos
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install
 source install/setup.bash
