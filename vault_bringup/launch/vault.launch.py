@@ -73,7 +73,7 @@ def generate_launch_description():
     ubx_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
-                get_package_share_directory("vault_sensors"), "launch", "ubx.launch.py"
+                get_package_share_directory("vault_sensors"), "launch", "ublox.launch.py"
             )
         ),
         launch_arguments={"namespace": namespace}.items(),

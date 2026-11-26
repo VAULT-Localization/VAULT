@@ -16,8 +16,6 @@
 
 import os
 import launch
-import launch.actions
-import launch.substitutions
 import launch_ros.actions
 from ament_index_python.packages import get_package_share_directory
 from launch.substitutions import LaunchConfiguration
@@ -31,7 +29,9 @@ def generate_launch_description():
     return launch.LaunchDescription(
         [
             DeclareLaunchArgument(
-                "namespace", default_value="vault", description="Vault namespace"
+                "namespace",
+                default_value="vault",
+                description="Vault namespace",
             ),
             launch_ros.actions.Node(
                 package="imu_filter_madgwick",

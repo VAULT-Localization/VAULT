@@ -1,0 +1,41 @@
+"/**":
+  ros__parameters:
+    debug: 0
+    device: /dev/ttyACM0
+    frame_id: ublox_rtk_link
+    rate: 7.0
+    nav_rate: 1
+    dynamic_model: portable
+    fix_mode: auto
+    enable_ppp: false
+    dr_limit: 0
+    config_on_startup: true
+
+    tmode3: 0
+    sv_in:
+      reset: false
+      min_dur: 300
+      acc_lim: 3.0
+
+    uart1:
+      baudrate: 19200
+      in: 32
+      out: 0
+
+    gnss:
+      gps: true
+      glonass: true
+      galileo: true
+      beidou: true
+      qzss: true
+      sbas: false
+
+    dgnss_mode: 3
+    inf:
+      all: true
+    publish:
+      all: true
+      aid:
+        hui: false
+      nav:
+        posecef: false

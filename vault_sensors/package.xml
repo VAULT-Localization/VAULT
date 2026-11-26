@@ -18,11 +18,9 @@
   <depend>tf_transformations</depend>
   <depend>realsense2_camera</depend>
   <depend>imu_filter_madgwick</depend>
-  <depend>ubx_ros</depend>
   <depend>ntrip_client</depend>
-
-  <exec_depend>rclpy</exec_depend>
-  <exec_depend>python3-serial</exec_depend>
+  <exec_depend>mrpt_sensor_imu_taobotics</exec_depend>
+  <exec_depend>ublox_gps</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

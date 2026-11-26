@@ -11,7 +11,6 @@
 
   <depend>vault_description</depend>
   <depend>vault_localization</depend>
-  <depend>realsense2_camera</depend>
 
   <exec_depend>vault_sensors</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>

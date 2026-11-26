@@ -37,13 +37,6 @@ install(TARGETS
   DESTINATION lib/${PROJECT_NAME}
 )
 
-# imu hfi-a9
-install(PROGRAMS
-  ${PROJECT_NAME}/imu_hfi_a9_node.py
-  DESTINATION lib/${PROJECT_NAME}
-  RENAME imu_hfi_a9_node
-)
-
 install(
   DIRECTORY config launch
   DESTINATION share/${PROJECT_NAME}

@@ -1,0 +1,21 @@
+repositories:
+  mrpt_sensors:
+    type: git
+    url: https://github.com/VAULT-Localization/mrpt_sensors
+    version: main
+  mrpt_msgs:
+    type: git
+    url: https://github.com/VAULT-Localization/mrpt_msgs
+    version: master
+  imu_compass:
+    type: git
+    url: https://github.com/VAULT-Localization/imu_compass
+    version: master
+  ublox:
+    type: git
+    url: https://github.com/VAULT-Localization/ublox
+    version: master
+  realsense-ros:
+    type: git
+    url: https://github.com/VAULT-Localization/realsense-ros
+    version: r/3.2.3

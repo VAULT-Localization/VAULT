@@ -15,115 +15,136 @@
 
 
 from launch import LaunchDescription
+from launch.substitutions import (
+    LaunchConfiguration,
+    TextSubstitution,
+)
 from launch_ros.actions import Node
-from launch.substitutions import LaunchConfiguration
 from launch.actions import DeclareLaunchArgument
 
 
 def generate_launch_description():
-
     namespace = LaunchConfiguration("namespace")
-    namespace_cmd = DeclareLaunchArgument(
-        "namespace", default_value="vault", description="Vault namespace"
+
+    return LaunchDescription(
+        [
+            DeclareLaunchArgument(
+                "namespace",
+                default_value="vault",
+                description="Vault namespace",
+            ),
+            DeclareLaunchArgument(
+                "process_rate",
+                default_value='"500"',
+                description="Rate (Hz) for the process() main sensor loop.",
+            ),
+            DeclareLaunchArgument(
+                "out_rawlog_prefix",
+                default_value="",
+                description="If not empty, a .rawlog file will be created with all recorded data, apart of publishing it as ROS messages.",
+            ),
+            DeclareLaunchArgument(
+                "publish_mrpt_obs_topic",
+                default_value="",
+                description="If not empty, mrpt_msgs/GenericObservation messages will be published to this topic name with the binary serialization of mrtp::obs::CObservation objects from the sensor.",
+            ),
+            DeclareLaunchArgument(
+                "publish_topic",
+                default_value="imu",
+                description="If not empty, messages of type sensor_msg/Imu will be published to this topic for each sensor observation.",
+            ),
+            DeclareLaunchArgument(
+                "sensor_frame_id",
+                default_value="imu_link",
+                description="The sensor frame_id name. Used to populate msg header and to publish to /tf too.",
+            ),
+            DeclareLaunchArgument(
+                "robot_frame_id",
+                default_value="chasis",
+                description="The robot frame_id name. Used to publish the sensor pose to /tf.",
+            ),
+            DeclareLaunchArgument(
+                "sensor_label",
+                default_value="sensor",
+                description='The sensorLabel field of mrpt::obs::CObservation: a "name" for the sensor.',
+            ),
+            DeclareLaunchArgument(
+                "serial_port",
+                default_value="/dev/serial/by-id/usb-Silicon_Labs_HandsFree_IMU_USB_to_UART_Bridge_Controller_0001-if00-port0",
+                description="Serial port device to open, e.g. /dev/ttyUSB0",
+            ),
+            DeclareLaunchArgument(
+                "sensor_model",
+                default_value='"hfi-a9"',
+                description="Sensor model, needed to parse its binary frame protocol. Supported devices (check mrpt::hwdrivers::CTaoboticsIMU) at present are: (hfi-b6|hfi-a9)",
+            ),
+            DeclareLaunchArgument(
+                "sensor_pose_x",
+                default_value='"0.0"',
+                description="Sensor pose coordinate on the vehicle frame.",
+            ),
+            DeclareLaunchArgument(
+                "sensor_pose_y",
+                default_value='"0.0"',
+                description="Sensor pose coordinate on the vehicle frame.",
+            ),
+            DeclareLaunchArgument(
+                "sensor_pose_z",
+                default_value='"0.0"',
+                description="Sensor pose coordinate on the vehicle frame.",
+            ),
+            DeclareLaunchArgument(
+                "sensor_pose_yaw",
+                default_value='"0.0"',
+                description="Sensor pose coordinate on the vehicle frame (degrees).",
+            ),
+            DeclareLaunchArgument(
+                "sensor_pose_pitch",
+                default_value='"0.0"',
+                description="Sensor pose coordinate on the vehicle frame (degrees).",
+            ),
+            DeclareLaunchArgument(
+                "sensor_pose_roll",
+                default_value='"0.0"',
+                description="Sensor pose coordinate on the vehicle frame (degrees).",
+            ),
+            DeclareLaunchArgument(
+                "log_level",
+                default_value=TextSubstitution(text=str("INFO")),
+                description="Logging level",
+            ),
+            Node(
+                package="mrpt_sensor_imu_taobotics",
+                executable="mrpt_sensor_imu_taobotics_node",
+                name="mrpt_sensor_imu_taobotics",
+                namespace=namespace,
+                output="screen",
+                respawn=True,
+                respawn_delay=5.0,
+                arguments=["--ros-args", "--log-level", LaunchConfiguration("log_level")],
+                parameters=[
+                    {"process_rate": LaunchConfiguration("process_rate")},
+                    {"out_rawlog_prefix": LaunchConfiguration("out_rawlog_prefix")},
+                    {
+                        "publish_mrpt_obs_topic": LaunchConfiguration(
+                            "publish_mrpt_obs_topic"
+                        )
+                    },
+                    {"publish_topic": LaunchConfiguration("publish_topic")},
+                    {"sensor_frame_id": LaunchConfiguration("sensor_frame_id")},
+                    {"robot_frame_id": LaunchConfiguration("robot_frame_id")},
+                    {"sensor_label": LaunchConfiguration("sensor_label")},
+                    {"publish_sensor_pose_tf": False},
+                    {"serial_port": LaunchConfiguration("serial_port")},
+                    {"sensor_model": LaunchConfiguration("sensor_model")},
+                    {"sensor_pose_x": LaunchConfiguration("sensor_pose_x")},
+                    {"sensor_pose_y": LaunchConfiguration("sensor_pose_y")},
+                    {"sensor_pose_z": LaunchConfiguration("sensor_pose_z")},
+                    {"sensor_pose_yaw": LaunchConfiguration("sensor_pose_yaw")},
+                    {"sensor_pose_pitch": LaunchConfiguration("sensor_pose_pitch")},
+                    {"sensor_pose_roll": LaunchConfiguration("sensor_pose_roll")},
+                ],
+                remappings=[("/tf", "/tf"), ("/tf_static", "/tf_static")],
+            ),
+        ]
     )
-
-    frame_id = LaunchConfiguration("imu_frame_id")
-    frame_id_cmd = DeclareLaunchArgument(
-        "imu_frame_id",
-        default_value=[namespace, "_imu_link"],
-        description="frame_id",
-    )
-
-    device = LaunchConfiguration("imu_device")
-    device_cmd = DeclareLaunchArgument(
-        "imu_device",
-        default_value="/dev/ttyUSB10",
-        description="USB device",
-    )
-
-    baud = LaunchConfiguration("imu_baud")
-    baud_cmd = DeclareLaunchArgument(
-        "imu_baud",
-        default_value="921600",
-        description="baud rate",
-    )
-
-    gravitacional_normalization = LaunchConfiguration("imu_gravitacional_normalization")
-    gravitacional_normalization_cmd = DeclareLaunchArgument(
-        "imu_gravitacional_normalization",
-        default_value="True",
-        description="Wheter to apply gravitacional normalization to linear acceleration",
-    )
-
-    orientation_covariance = LaunchConfiguration("imu_orientation_covariance")
-    orientation_covariance_cmd = DeclareLaunchArgument(
-        "imu_orientation_covariance",
-        default_value="[0.0, 0.0, 0.0, \
-                        0.0, 0.0, 0.0, \
-                        0.0, 0.0, 0.0]",
-        description="Covariance for IMU orientation",
-    )
-
-    angular_velocity_covariance = LaunchConfiguration("imu_angular_velocity_covariance")
-    angular_velocity_covariance_cmd = DeclareLaunchArgument(
-        "imu_angular_velocity_covariance",
-        default_value="[4.0e-08, 0.0, 0.0, \
-                        0.0, 4.0e-08, 0.0, \
-                        0.0, 0.0, 4.0e-08]",
-        description="Covariance for IMU angualar velocity",
-    )
-
-    linear_acceleration_covariance = LaunchConfiguration(
-        "imu_linear_acceleration_covariance"
-    )
-    linear_acceleration_covariance_cmd = DeclareLaunchArgument(
-        "imu_linear_acceleration_covariance",
-        default_value="[0.000289, 0.0, 0.0, \
-                        0.0, 0.000289, 0.0, \
-                        0.0, 0.0, 0.000289]",
-        description="Covariance for IMU linar acceleration",
-    )
-
-    magnetic_field_covariance = LaunchConfiguration("imu_magnetic_field_covariance")
-    magnetic_field_covariance_cmd = DeclareLaunchArgument(
-        "imu_magnetic_field_covariance",
-        default_value="[0.0, 0.0, 0.0, \
-                        0.0, 0.0, 0.0, \
-                        0.0, 0.0, 0.0]",
-        description="Covariance for magnetic field",
-    )
-
-    imu_hfi_a9_node = Node(
-        package="vault_sensors",
-        executable="imu_hfi_a9_node",
-        namespace=namespace,
-        output="both",
-        parameters=[
-            {
-                "frame_id": frame_id,
-                "device": device,
-                "baud": baud,
-                "gravitacional_normalization": gravitacional_normalization,
-                "orientation_covariance": orientation_covariance,
-                "angular_velocity_covariance": angular_velocity_covariance,
-                "linear_acceleration_covariance": linear_acceleration_covariance,
-                "magnetic_field_covariance": magnetic_field_covariance,
-            }
-        ],
-    )
-
-    ld = LaunchDescription()
-
-    ld.add_action(namespace_cmd)
-    ld.add_action(frame_id_cmd)
-    ld.add_action(device_cmd)
-    ld.add_action(baud_cmd)
-    ld.add_action(gravitacional_normalization_cmd)
-    ld.add_action(orientation_covariance_cmd)
-    ld.add_action(angular_velocity_covariance_cmd)
-    ld.add_action(linear_acceleration_covariance_cmd)
-    ld.add_action(magnetic_field_covariance_cmd)
-
-    ld.add_action(imu_hfi_a9_node)
-
-    return ld

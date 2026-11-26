@@ -73,31 +73,19 @@ sudo udevadm control --reload-rules
 sudo udevadm trigger
 ```
 
-4. Install the compatible [realsense-ros](https://github.com/IntelRealSense/realsense-ros), version [3.2.3](https://github.com/IntelRealSense/realsense-ros/releases/tag/3.2.3). The default branch of the fork below is pinned to 3.2.3:
-
-```shell
-cd ~/ros2_ws/src
-git clone https://github.com/VAULT-Localization/realsense-ros.git
-cd ~/ros2_ws
-rosdep install --from-paths src -r -y
-colcon build --symlink-install
-```
-
-5. Clone and compile VAULT and its dependencies:
+4. Clone and compile VAULT and its dependencies:
 
 ```shell
 cd ~/ros2_ws/src
 git clone https://github.com/VAULT-Localization/VAULT.git
-git clone https://github.com/VAULT-Localization/ubx_ros.git
-pip3 install -r VAULT/requirements.txt
 cd ~/ros2_ws
-rosdep update
-rosdep install --from-paths src -r -y
+vcs import src < src/whisper_ros/dependencies.repos
+rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install
 source install/setup.bash
 ```
 
-6. Verify the installation:
+5. Verify the installation:
 
 ```shell
 rs-enumerate-devices    # lists the connected RealSense cameras
