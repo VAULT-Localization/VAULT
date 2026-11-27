@@ -52,7 +52,7 @@ def generate_launch_description():
                 "qos_gps": 2,
                 "qos_imu": 2,
                 "qos_scan": 2,
-                "queue_size": 30,
+                "sync_queue_size": 30,
                 # RTAB-Map parameters
                 "Rtabmap/DetectionRate": "1.0",
                 "Rtabmap/TimeThr": "0",
