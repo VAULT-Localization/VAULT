@@ -20,7 +20,7 @@ import launch_ros.actions
 from launch.actions import DeclareLaunchArgument
 from ament_index_python.packages import get_package_share_directory
 from launch.substitutions import LaunchConfiguration
-from nav2_common.launch import RewrittenYaml
+from vault_localization.launch import RewrittenYaml
 
 
 def generate_launch_description():

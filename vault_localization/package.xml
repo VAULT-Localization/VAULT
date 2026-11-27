@@ -17,7 +17,6 @@
   <depend>robot_localization</depend>
   <exec_depend>imu_compass</exec_depend>
 
-  <exec_depend>nav2_common</exec_depend>
   <exec_depend>vault_sensors</exec_depend>
 
   <export>

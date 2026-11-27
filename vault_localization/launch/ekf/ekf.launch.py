@@ -14,13 +14,13 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 
+import os
 from launch import LaunchDescription
 from ament_index_python.packages import get_package_share_directory
 from launch_ros.actions import Node
 from launch.substitutions import LaunchConfiguration
 from launch.actions import DeclareLaunchArgument
-from nav2_common.launch import RewrittenYaml
-import os
+from vault_localization.launch import RewrittenYaml
 
 
 def generate_launch_description():
@@ -44,7 +44,9 @@ def generate_launch_description():
     param_substitutions = {"use_sim_time": use_sim_time}
 
     configured_params = RewrittenYaml(
-        source_file=params_file, param_rewrites=param_substitutions, convert_types=True
+        source_file=params_file,
+        param_rewrites=param_substitutions,
+        convert_types=True,
     )
 
     ekf_cmd = Node(

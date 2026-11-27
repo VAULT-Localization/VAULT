@@ -15,6 +15,10 @@ repositories:
     type: git
     url: https://github.com/VAULT-Localization/ublox
     version: ros2
+  librealsense:
+    type: git
+    url: https://github.com/VAULT-Localization/librealsense
+    version: r/2.50.0
   realsense-ros:
     type: git
     url: https://github.com/VAULT-Localization/realsense-ros

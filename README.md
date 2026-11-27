@@ -51,21 +51,7 @@ Optionally, install [Foxglove](https://foxglove.dev/download) to visualize the o
 mkdir -p ~/ros2_ws/src
 ```
 
-2. Install [librealsense](https://github.com/IntelRealSense/librealsense) [v2.50.0](https://github.com/IntelRealSense/librealsense/releases/tag/v2.50.0), which is the last version that supports the T265 camera. The default branch of the fork below is pinned to v2.50.0:
-
-```shell
-cd ~
-git clone https://github.com/VAULT-Localization/librealsense.git
-cd librealsense
-mkdir build
-cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-make -j$(nproc)
-sudo make install
-sudo ldconfig
-```
-
-3. Install the udev rules so the cameras can be accessed without root:
+2. Install the udev rules so the cameras can be accessed without root:
 
 ```shell
 sudo cp ~/librealsense/config/99-realsense-libusb.rules /etc/udev/rules.d/
@@ -73,7 +59,7 @@ sudo udevadm control --reload-rules
 sudo udevadm trigger
 ```
 
-4. Clone and compile VAULT and its dependencies:
+3. Clone and compile VAULT and its dependencies:
 
 ```shell
 cd ~/ros2_ws/src
@@ -85,10 +71,10 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-5. Verify the installation:
+4. Verify the installation:
 
 ```shell
-rs-enumerate-devices    # lists the connected RealSense cameras
+rs-enumerate-devices # lists the connected RealSense cameras
 ros2 pkg list | grep vault
 ```
 

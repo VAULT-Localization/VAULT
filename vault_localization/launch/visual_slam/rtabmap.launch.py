@@ -76,6 +76,7 @@ def generate_launch_description():
                 "Vis/MinInliers": "15",
                 "Vis/EstimationType": "1",
                 "Vis/CorType": "0",
+                # Create occupancy grid from selected sensor: 0=laser scan, 1=depth image(s) or 2=both laser scan and depth image(s)
                 "Grid/Sensor": "1",
                 "Grid/FromDepth": "true",
                 "Grid/DepthDecimation": "4",
@@ -100,7 +101,7 @@ def generate_launch_description():
                 "GridGlobal/Eroded": "false",
                 "Reg/Force3DoF": "true",
                 # Registration for mapping on the physical robot: 0=visual, 2=visual + ICP.
-                "Reg/Strategy": "2",
+                "Reg/Strategy": "0",
             }
         ]
 
