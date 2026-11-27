@@ -238,6 +238,10 @@ def yaml_to_dict(path_to_yaml):
 def launch_setup(context, *args, **kwargs):
     _config_file = LaunchConfiguration("config_file").perform(context)
     params_from_file = {} if _config_file == "''" else yaml_to_dict(_config_file)
+    params = set_configurable_parameters(configurable_parameters)
+    pose_frame_id = LaunchConfiguration("pose_frame_id").perform(context)
+    if pose_frame_id:
+        params["pose_frame_id"] = pose_frame_id
     log_level = "info"
     # Realsense
     if (os.getenv("ROS_DISTRO") == "dashing") or (os.getenv("ROS_DISTRO") == "eloquent"):
@@ -249,7 +253,7 @@ def launch_setup(context, *args, **kwargs):
                 node_executable="realsense2_camera_node",
                 prefix=["stdbuf -o L"],
                 parameters=[
-                    set_configurable_parameters(configurable_parameters),
+                    params,
                     params_from_file,
                 ],
                 output="screen",
@@ -264,7 +268,7 @@ def launch_setup(context, *args, **kwargs):
                 name=LaunchConfiguration("node_name"),
                 executable="realsense2_camera_node",
                 parameters=[
-                    set_configurable_parameters(configurable_parameters),
+                    params,
                     params_from_file,
                 ],
                 output="screen",
@@ -277,5 +281,12 @@ def launch_setup(context, *args, **kwargs):
 def generate_launch_description():
     return LaunchDescription(
         declare_configurable_parameters(configurable_parameters)
-        + [OpaqueFunction(function=launch_setup)]
+        + [
+            DeclareLaunchArgument(
+                "pose_frame_id",
+                default_value="",
+                description="Pose frame id (optional, defaults to the node frame)",
+            ),
+            OpaqueFunction(function=launch_setup),
+        ]
     )

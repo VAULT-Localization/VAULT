@@ -56,6 +56,7 @@ def generate_launch_description():
             "node_namespace": [namespace, "/t265"],
             "node_name": "t265_node",
             "camera_name": [namespace, "_t265"],
+            "pose_frame_id": [namespace, "_t265_pose_frame"],
             "device_type": "t265",
             "enable_gyro": use_camera_imu,
             "enable_accel": use_camera_imu,

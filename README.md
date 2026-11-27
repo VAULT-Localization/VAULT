@@ -281,6 +281,24 @@ No internet connection, disabling BUILD_WITH_TM2
 
 in `~/ros2_ws/log/latest_build/librealsense2/stderr.log`. `BUILD_WITH_TM2=ON` in `CMakeCache.txt` is not enough: `CMake/connectivity_check.cmake` overrides it. Apply the patch and rebuild as described in [Installation](#installation).
 
+### `fix_odom_frame_node`: `"vaultt265_pose_frame" ... does not exist`
+
+The T265 node creates frame IDs from its ROS namespace, so `/vault/t265` becomes `vaultt265_pose_frame`, while the URDF defines `vault_t265_pose_frame`. `t265.launch.py` now passes `pose_frame_id:=<namespace>_t265_pose_frame` through `rs.launch.py`, so the odometry uses the URDF frame.
+
+Verify:
+
+```shell
+ros2 topic echo --once /vault/t265/odom/sample | grep -E "frame_id|child_frame_id"
+# frame_id: vaultt265_odom_frame
+# child_frame_id: vault_t265_pose_frame
+
+ros2 topic echo --once /vault/t265/odom | grep -E "frame_id|child_frame_id"
+# frame_id: odom
+# child_frame_id: base_link
+```
+
+If you have an older workspace, forward `pose_frame_id` in `vault_sensors/launch/rs.launch.py` and pass it from `t265.launch.py`.
+
 ### `undefined symbol: rs2_create_context_ex`
 
 The camera node was compiled against the ROS apt librealsense 2.59 headers but loads the 2.50 library. Remove `ros-humble-librealsense2` (and the apt camera packages) and rebuild `realsense2_camera` with a clean cache. Verify:
