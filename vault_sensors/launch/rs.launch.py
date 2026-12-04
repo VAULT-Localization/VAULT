@@ -21,6 +21,36 @@ import launch_ros.actions
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 
+frame_id_parameters = [
+    "base_frame_id",
+    "odom_frame_id",
+    "depth_frame_id",
+    "depth_optical_frame_id",
+    "infra_frame_id",
+    "infra_optical_frame_id",
+    "infra1_frame_id",
+    "infra1_optical_frame_id",
+    "infra2_frame_id",
+    "infra2_optical_frame_id",
+    "color_frame_id",
+    "color_optical_frame_id",
+    "fisheye_frame_id",
+    "fisheye_optical_frame_id",
+    "fisheye1_frame_id",
+    "fisheye1_optical_frame_id",
+    "fisheye2_frame_id",
+    "fisheye2_optical_frame_id",
+    "confidence_frame_id",
+    "confidence_optical_frame_id",
+    "accel_frame_id",
+    "accel_optical_frame_id",
+    "gyro_frame_id",
+    "gyro_optical_frame_id",
+    "imu_optical_frame_id",
+    "pose_frame_id",
+    "pose_optical_frame_id",
+]
+
 configurable_parameters = [
     {"name": "camera_name", "default": "camera", "description": "camera unique name"},
     {
@@ -239,9 +269,12 @@ def launch_setup(context, *args, **kwargs):
     _config_file = LaunchConfiguration("config_file").perform(context)
     params_from_file = {} if _config_file == "''" else yaml_to_dict(_config_file)
     params = set_configurable_parameters(configurable_parameters)
-    pose_frame_id = LaunchConfiguration("pose_frame_id").perform(context)
-    if pose_frame_id:
-        params["pose_frame_id"] = pose_frame_id
+    # Only override frame IDs that are set, so the node keeps its own defaults
+    # (derived from the namespace) for the rest.
+    for frame_id_parameter in frame_id_parameters:
+        frame_id = LaunchConfiguration(frame_id_parameter).perform(context)
+        if frame_id:
+            params[frame_id_parameter] = frame_id
     log_level = "info"
     # Realsense
     if (os.getenv("ROS_DISTRO") == "dashing") or (os.getenv("ROS_DISTRO") == "eloquent"):
@@ -279,14 +312,17 @@ def launch_setup(context, *args, **kwargs):
 
 
 def generate_launch_description():
+    frame_id_args = [
+        DeclareLaunchArgument(
+            frame_id_parameter,
+            default_value="",
+            description="Frame ID override (node default derived from namespace if empty)",
+        )
+        for frame_id_parameter in frame_id_parameters
+    ]
+
     return LaunchDescription(
         declare_configurable_parameters(configurable_parameters)
-        + [
-            DeclareLaunchArgument(
-                "pose_frame_id",
-                default_value="",
-                description="Pose frame id (optional, defaults to the node frame)",
-            ),
-            OpaqueFunction(function=launch_setup),
-        ]
+        + frame_id_args
+        + [OpaqueFunction(function=launch_setup)]
     )

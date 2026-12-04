@@ -87,7 +87,10 @@ def generate_launch_description():
                 "imu_hfi_a9.launch.py",
             )
         ),
-        launch_arguments={"namespace": namespace}.items(),
+        launch_arguments={
+            "namespace": namespace,
+            "sensor_frame_id": [namespace, "_imu_link"],
+        }.items(),
     )
 
     ## Localization ##

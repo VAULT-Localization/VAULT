@@ -61,6 +61,23 @@ def generate_launch_description():
             "node_namespace": [namespace, "/d435i"],
             "node_name": "d435i_node",
             "camera_name": [namespace, "_d435i"],
+            # This realsense-ros version derives frame IDs from the node
+            # namespace ("/vault/d435i" -> "vaultd435i"), so override them to
+            # match the frames published by robot_state_publisher (URDF).
+            "base_frame_id": [namespace, "_d435i_link"],
+            "depth_frame_id": [namespace, "_d435i_depth_frame"],
+            "depth_optical_frame_id": [namespace, "_d435i_depth_optical_frame"],
+            "color_frame_id": [namespace, "_d435i_color_frame"],
+            "color_optical_frame_id": [namespace, "_d435i_color_optical_frame"],
+            "infra1_frame_id": [namespace, "_d435i_infra1_frame"],
+            "infra1_optical_frame_id": [namespace, "_d435i_infra1_optical_frame"],
+            "infra2_frame_id": [namespace, "_d435i_infra2_frame"],
+            "infra2_optical_frame_id": [namespace, "_d435i_infra2_optical_frame"],
+            "accel_frame_id": [namespace, "_d435i_accel_frame"],
+            "accel_optical_frame_id": [namespace, "_d435i_accel_optical_frame"],
+            "gyro_frame_id": [namespace, "_d435i_gyro_frame"],
+            "gyro_optical_frame_id": [namespace, "_d435i_gyro_optical_frame"],
+            "imu_optical_frame_id": [namespace, "_d435i_imu_optical_frame"],
             "device_type": "d435",
             "enable_gyro": enable_imu,
             "enable_accel": enable_imu,
