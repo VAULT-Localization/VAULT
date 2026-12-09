@@ -43,9 +43,9 @@
     odom0: t265/odom
     odom0_config: [
         # position
-        false,
-        false,
-        false,
+        true,
+        true,
+        true,
 
         # orientation
         true,
@@ -53,9 +53,9 @@
         true,
 
         # lineal vel
-        true,
-        true,
-        true,
+        false,
+        false,
+        false,
 
         # angular vel
         false,
@@ -87,9 +87,9 @@
         false,
 
         # lineal vel
-        false,
-        false,
-        false,
+        true,
+        true,
+        true,
 
         # angular vel
         true,
