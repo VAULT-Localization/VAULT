@@ -37,5 +37,7 @@
       all: true
       aid:
         hui: false
+        alm: false
+        eph: false
       nav:
         posecef: false
