@@ -1,85 +1,65 @@
-/**:
+ekf_map_filter_node:
   ros__parameters:
+    qos_overrides:
+      odometry/filtered:
+        publisher:
+          reliability: reliable
+
     frequency: 30.0
     # sensor_timeout: 20.0
     use_sim_time: false
 
-    initial_state:
-      [
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-      ]
-
     two_d_mode: false
-
-    # transform_time_offset: 0.25
-    # transform_timeout: 3.0
-
     print_diagnostics: true
     debug: false
 
     permit_corrected_publication: false
-    publish_acceleration: true
+    publish_acceleration: false
     publish_tf: true
 
     map_frame: map
     odom_frame: odom
     base_link_frame: base_link
-    world_frame: odom
+    world_frame: map
 
-    odom0: t265/odom
+    odom0: odom
     odom0_config: [
         # position
-        true,
-        true,
-        true,
+        false,
+        false,
+        false,
 
         # orientation
-        true,
-        true,
-        true,
+        false,
+        false,
+        false,
 
         # lineal vel
-        false,
-        false,
-        false,
+        true,
+        true,
+        true,
 
         # angular vel
-        false,
-        false,
-        false,
+        true,
+        true,
+        true,
 
         # lineal acc
         false,
         false,
         false,
       ]
-    # odom0_queue_size: 15
-    # odom0_nodelay: true
-    odom0_differential: false
+    odom0_queue_size: 10
+    odom0_nodelay: true
+    odom0_differential: true
     odom0_relative: false
-    # odom0_pose_rejection_threshold: 5.0
-    # odom0_twist_rejection_threshold: 1.0
 
-    imu0: imu
-    imu0_config: [
+    odom1: gps/odom
+    odom1_config: [
         # position
-        false,
-        false,
-        false,
+        true,
+        true,
+        true,
 
         # orientation
         false,
@@ -87,37 +67,27 @@
         false,
 
         # lineal vel
-        true,
-        true,
-        true,
+        false,
+        false,
+        false,
 
         # angular vel
-        true,
-        true,
-        true,
+        false,
+        false,
+        false,
 
         # lineal acc
         false,
         false,
         false,
       ]
-    # imu0_queue_size: 15
-    # imu0_nodelay: false
-    imu0_differential: false
-    imu0_relative: false
-    imu0_pose_rejection_threshold: 0.8
-    imu0_twist_rejection_threshold: 0.8
-    imu0_linear_acceleration_rejection_threshold: 0.8
-    imu0_remove_gravitational_acceleration: false
+    odom1_queue_size: 10
+    odom1_nodelay: true
+    odom1_differential: false
+    odom1_relative: false
+    odom1_pose_rejection_threshold: 3.0
 
-    # use_control: false
-    # stamped_control: false
-    # control_timeout: 0.2
-    # control_config: [true, false, false, false, false, true]
-    # acceleration_limits: [1.3, 0.0, 0.0, 0.0, 0.0, 3.4]
-    # deceleration_limits: [1.3, 0.0, 0.0, 0.0, 0.0, 4.5]
-    # acceleration_gains: [0.8, 0.0, 0.0, 0.0, 0.0, 0.9]
-    # deceleration_gains: [1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+    use_control: false
 
     process_noise_covariance:
       [
@@ -201,7 +171,7 @@
         0.0,
         0.0,
         0.0,
-        0.06,
+        0.02,
         0.0,
         0.0,
         0.0,
@@ -430,7 +400,7 @@
         0.0,
         0.0,
         0.0,
-        1e-9,
+        0.1,
         0.0,
         0.0,
         0.0,

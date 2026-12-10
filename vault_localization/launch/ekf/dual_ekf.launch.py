@@ -16,7 +16,7 @@
 
 import os
 from launch import LaunchDescription
-import launch_ros.actions
+from launch_ros.actions import Node
 from launch.actions import DeclareLaunchArgument
 from ament_index_python.packages import get_package_share_directory
 from launch.substitutions import LaunchConfiguration
@@ -27,7 +27,9 @@ def generate_launch_description():
 
     namespace = LaunchConfiguration("namespace")
     namespace_cmd = DeclareLaunchArgument(
-        "namespace", default_value="vault", description="Vault namespace"
+        "namespace",
+        default_value="vault",
+        description="Vault namespace",
     )
 
     use_sim_time = LaunchConfiguration("use_sim_time")
@@ -39,36 +41,39 @@ def generate_launch_description():
 
     ekf_odom_params_file = os.path.join(
         get_package_share_directory("vault_localization"),
-        "config/dual_ekf",
+        "config",
         "ekf_odom.yaml",
     )
     ekf_map_params_file = os.path.join(
         get_package_share_directory("vault_localization"),
-        "config/dual_ekf",
+        "config",
         "ekf_map.yaml",
     )
-    navsat_transform_params_file = os.path.join(
+    navsat_params_file = os.path.join(
         get_package_share_directory("vault_localization"),
-        "config/dual_ekf",
-        "navsat_transform.yaml",
+        "config",
+        "navsat.yaml",
     )
 
     param_substitutions = {"use_sim_time": use_sim_time}
 
     ekf_odom_params = RewrittenYaml(
         source_file=ekf_odom_params_file,
+        root_key=namespace,
         param_rewrites=param_substitutions,
         convert_types=True,
     )
 
     ekf_map_params = RewrittenYaml(
         source_file=ekf_map_params_file,
+        root_key=namespace,
         param_rewrites=param_substitutions,
         convert_types=True,
     )
 
-    navsat_transform_params = RewrittenYaml(
-        source_file=navsat_transform_params_file,
+    navsat_params = RewrittenYaml(
+        source_file=navsat_params_file,
+        root_key=namespace,
         param_rewrites=param_substitutions,
         convert_types=True,
     )
@@ -77,37 +82,39 @@ def generate_launch_description():
         [
             namespace_cmd,
             use_sim_time_cmd,
-            launch_ros.actions.Node(
+            Node(
                 package="robot_localization",
                 executable="ekf_node",
-                name="ekf_filter_node_odom",
+                name="ekf_odom_filter_node",
                 namespace=namespace,
                 output="screen",
                 parameters=[ekf_odom_params],
                 remappings=[
                     # pubs
-                    ("odometry/filtered", "odom")
+                    ("odometry/filtered", "odom"),
+                    ("accel/filtered", "accel"),
                 ],
             ),
-            launch_ros.actions.Node(
+            Node(
                 package="robot_localization",
                 executable="ekf_node",
-                name="ekf_filter_node_map",
+                name="ekf_map_filter_node",
                 namespace=namespace,
                 output="screen",
                 parameters=[ekf_map_params],
                 remappings=[
                     # pubs
-                    ("odometry/filtered", "odom_global")
+                    ("odometry/filtered", "odom_global"),
+                    ("accel/filtered", "global_accel"),
                 ],
             ),
-            launch_ros.actions.Node(
+            Node(
                 package="robot_localization",
                 executable="navsat_transform_node",
                 name="navsat_transform",
                 namespace=namespace,
                 output="screen",
-                parameters=[navsat_transform_params],
+                parameters=[navsat_params],
                 remappings=[
                     # subs
                     ("gps/fix", "gps/fix"),

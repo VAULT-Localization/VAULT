@@ -91,7 +91,9 @@ def generate_launch_description():
     ## EKF ##
     run_ekf = LaunchConfiguration("run_ekf")
     run_ekf_cmd = DeclareLaunchArgument(
-        "run_ekf", default_value="True", description="Wheter to run EKF"
+        "run_ekf",
+        default_value="True",
+        description="Wheter to run EKF",
     )
 
     run_dual_ekf = LaunchConfiguration("run_dual_ekf")
@@ -162,7 +164,9 @@ def generate_launch_description():
     rtabmap_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
-                vault_localization_dir, "launch/visual_slam", "rtabmap.launch.py"
+                vault_localization_dir,
+                "launch/visual_slam",
+                "rtabmap.launch.py",
             )
         ),
         launch_arguments={
@@ -179,7 +183,10 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(vault_localization_dir, "launch/ekf", "ekf.launch.py")
         ),
-        launch_arguments={"namespace": namespace, "use_sim_time": use_sim_time}.items(),
+        launch_arguments={
+            "namespace": namespace,
+            "use_sim_time": use_sim_time,
+        }.items(),
         condition=IfCondition(PythonExpression([run_ekf])),
     )
 
@@ -187,7 +194,10 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(vault_localization_dir, "launch/ekf", "dual_ekf.launch.py")
         ),
-        launch_arguments={"namespace": namespace, "use_sim_time": use_sim_time}.items(),
+        launch_arguments={
+            "namespace": namespace,
+            "use_sim_time": use_sim_time,
+        }.items(),
         condition=IfCondition(PythonExpression([run_dual_ekf])),
     )
 

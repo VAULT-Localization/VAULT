@@ -38,7 +38,9 @@ def generate_launch_description():
     )
 
     params_file = os.path.join(
-        get_package_share_directory("vault_localization"), "config", "ekf.yaml"
+        get_package_share_directory("vault_localization"),
+        "config",
+        "ekf_odom.yaml",
     )
 
     param_substitutions = {"use_sim_time": use_sim_time}
@@ -52,18 +54,19 @@ def generate_launch_description():
     ekf_cmd = Node(
         package="robot_localization",
         executable="ekf_node",
-        name="ekf_filter_node",
-        namespace=namespace,
+        name="ekf_odom_filter_node",
         output="log",
         parameters=[configured_params],
-        remappings=[("odometry/filtered", "odom"), ("accel/filtered", "accel")],
+        remappings=[
+            ("odometry/filtered", "odom"),
+            ("accel/filtered", "accel"),
+        ],
     )
 
     ld = LaunchDescription()
 
     ld.add_action(namespace_cmd)
     ld.add_action(use_sim_time_cmd)
-
     ld.add_action(ekf_cmd)
 
     return ld

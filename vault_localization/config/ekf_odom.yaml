@@ -1,7 +1,12 @@
-/**:
+ekf_odom_filter_node:
   ros__parameters:
+    qos_overrides:
+      odometry/filtered:
+        publisher:
+          reliability: reliable
+
     frequency: 30.0
-    # sensor_timeout: 20.0
+    sensor_timeout: 0.2
     use_sim_time: false
 
     initial_state:
@@ -67,8 +72,7 @@
         false,
         false,
       ]
-    # odom0_queue_size: 15
-    # odom0_nodelay: true
+    odom0_queue_size: 30
     odom0_differential: false
     odom0_relative: false
     # odom0_pose_rejection_threshold: 5.0
@@ -87,9 +91,9 @@
         false,
 
         # lineal vel
-        true,
-        true,
-        true,
+        false,
+        false,
+        false,
 
         # angular vel
         true,
@@ -101,14 +105,13 @@
         false,
         false,
       ]
-    # imu0_queue_size: 15
-    # imu0_nodelay: false
+    imu0_queue_size: 30
     imu0_differential: false
     imu0_relative: false
     imu0_pose_rejection_threshold: 0.8
     imu0_twist_rejection_threshold: 0.8
     imu0_linear_acceleration_rejection_threshold: 0.8
-    imu0_remove_gravitational_acceleration: false
+    imu0_remove_gravitational_acceleration: true
 
     # use_control: false
     # stamped_control: false

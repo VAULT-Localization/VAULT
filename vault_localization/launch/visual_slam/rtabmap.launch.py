@@ -51,6 +51,7 @@ def generate_launch_description():
                 "qos_camera_info": 2,
                 "qos_gps": 2,
                 "qos_imu": 2,
+                "qos_odom": 1,
                 "qos_scan": 2,
                 "sync_queue_size": 30,
                 # RTAB-Map parameters
