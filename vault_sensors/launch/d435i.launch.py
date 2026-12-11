@@ -19,7 +19,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PythonExpression
+from launch.substitutions import LaunchConfiguration
 from launch.actions import DeclareLaunchArgument
 
 
@@ -33,8 +33,18 @@ def generate_launch_description():
     enable_imu = LaunchConfiguration("enable_imu")
     enable_imu_cmd = DeclareLaunchArgument(
         "enable_imu",
-        default_value="False",
+        default_value="True",
         description="Whether to enable D435i gyro and accel streams",
+    )
+
+    unite_imu_method = LaunchConfiguration("unite_imu_method")
+    unite_imu_method_cmd = DeclareLaunchArgument(
+        "unite_imu_method",
+        default_value="linear_interpolation",
+        description=(
+            "How to merge gyro and accel into the imu topic "
+            "[copy|linear_interpolation] (r/3.2.3 only accepts these values)"
+        ),
     )
 
     enable_infra = LaunchConfiguration("enable_infra")
@@ -78,20 +88,49 @@ def generate_launch_description():
             "gyro_frame_id": [namespace, "_d435i_gyro_frame"],
             "gyro_optical_frame_id": [namespace, "_d435i_gyro_optical_frame"],
             "imu_optical_frame_id": [namespace, "_d435i_imu_optical_frame"],
-            "device_type": "d435",
-            "enable_gyro": enable_imu,
-            "enable_accel": enable_imu,
-            "unite_imu_method": PythonExpression(
-                ["'2' if '", enable_imu, "'.lower() == 'true' else '0'"]
-            ),
-            "pointcloud.enable": enable_pointcloud,
-            "align_depth.enable": "true",
-            "enable_sync": "true",
-            "linear_accel_cov": "1.0",
-            "decimation_filter.enable": "true",
+            "device_type": "d435i",
+            # Video streams (D435i: 640x480 @ 30 Hz for color, depth and infra)
+            "enable_color": "true",
+            "color_width": "640",
+            "color_height": "480",
+            "color_fps": "30.0",
+            "enable_depth": "true",
+            "depth_width": "640",
+            "depth_height": "480",
+            "depth_fps": "30.0",
             "enable_infra1": enable_infra,
             "enable_infra2": enable_infra,
+            "infra_width": "640",
+            "infra_height": "480",
+            "infra_fps": "30.0",
+            "infra_rgb": "false",
+            # Streams not available on the D435i
+            "enable_fisheye1": "false",
+            "enable_fisheye2": "false",
+            "enable_confidence": "false",
+            "enable_pose": "false",
+            # Depth processing
+            "align_depth": "true",
+            "enable_pointcloud": enable_pointcloud,
+            "enable_sync": "true",
+            "clip_distance": "-2.0",
+            # IMU: gyro + accel are merged into <namespace>/d435i/imu.
+            # r/3.2.3 declares unite_imu_method as a string; newer
+            # realsense-ros releases (>= 4.56) use int 0/1/2 instead.
+            "enable_gyro": enable_imu,
+            "enable_accel": enable_imu,
+            "unite_imu_method": unite_imu_method,
+            "gyro_fps": "200.0",
+            "accel_fps": "250.0",
+            "hold_back_imu_for_frames": "false",
+            "linear_accel_cov": "1.0",
+            "angular_velocity_cov": "0.01",
+            # TF / diagnostics
             "publish_tf": "false",
+            "publish_odom_tf": "false",
+            "tf_publish_rate": "0.0",
+            "diagnostics_period": "0.0",
+            "initial_reset": "false",
         }.items(),
     )
 
@@ -99,6 +138,7 @@ def generate_launch_description():
 
     ld.add_action(namespace_cmd)
     ld.add_action(enable_imu_cmd)
+    ld.add_action(unite_imu_method_cmd)
     ld.add_action(enable_infra_cmd)
     ld.add_action(enable_pointcloud_cmd)
 

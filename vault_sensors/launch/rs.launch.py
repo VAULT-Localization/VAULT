@@ -51,6 +51,8 @@ frame_id_parameters = [
     "pose_optical_frame_id",
 ]
 
+# Parameter names must match the realsense2_camera version pinned in
+# dependencies.repos (VAULT-Localization/realsense-ros r/3.2.3).
 configurable_parameters = [
     {"name": "camera_name", "default": "camera", "description": "camera unique name"},
     {
@@ -66,9 +68,14 @@ configurable_parameters = [
     {"name": "device_type", "default": "''", "description": "choose device by type"},
     {"name": "config_file", "default": "''", "description": "yaml config file"},
     {
+        "name": "enable_pointcloud",
+        "default": "false",
+        "description": "enable pointcloud",
+    },
+    {
         "name": "unite_imu_method",
-        "default": "0",
-        "description": "[0-None, 1-copy, 2-linear_interpolation]",
+        "default": "''",
+        "description": "unite gyro and accel into /imu [copy|linear_interpolation]",
     },
     {
         "name": "json_file_path",
@@ -85,31 +92,23 @@ configurable_parameters = [
         "default": "screen",
         "description": "pipe node output [screen|log]",
     },
-    {
-        "name": "depth_module.profile",
-        "default": "640,480,60",
-        "description": "depth module profile",
-    },
+    {"name": "depth_width", "default": "-1", "description": "depth image width"},
+    {"name": "depth_height", "default": "-1", "description": "depth image height"},
+    {"name": "depth_fps", "default": "-1.", "description": "depth frame rate"},
     {"name": "enable_depth", "default": "true", "description": "enable depth stream"},
-    {
-        "name": "rgb_camera.profile",
-        "default": "640,480,60",
-        "description": "color image width",
-    },
-    {
-        "name": "rgb_camera.enable_auto_exposure",
-        "default": "true",
-        "description": "enable/disable auto exposure for color image",
-    },
+    {"name": "color_width", "default": "-1", "description": "color image width"},
+    {"name": "color_height", "default": "-1", "description": "color image height"},
+    {"name": "color_fps", "default": "-1.", "description": "color frame rate"},
     {"name": "enable_color", "default": "true", "description": "enable color stream"},
-    {"name": "enable_infra1", "default": "false", "description": "enable infra1 stream"},
-    {"name": "enable_infra2", "default": "false", "description": "enable infra2 stream"},
-    {"name": "infra_rgb", "default": "false", "description": "enable infra2 stream"},
-    {
-        "name": "tracking_module.profile",
-        "default": "0,0,0",
-        "description": "fisheye width",
-    },
+    {"name": "infra_width", "default": "-1", "description": "infra image width"},
+    {"name": "infra_height", "default": "-1", "description": "infra image height"},
+    {"name": "infra_fps", "default": "-1.", "description": "infra frame rate"},
+    {"name": "enable_infra1", "default": "true", "description": "enable infra1 stream"},
+    {"name": "enable_infra2", "default": "true", "description": "enable infra2 stream"},
+    {"name": "infra_rgb", "default": "false", "description": "publish infra as RGB"},
+    {"name": "fisheye_width", "default": "-1", "description": "fisheye image width"},
+    {"name": "fisheye_height", "default": "-1", "description": "fisheye image height"},
+    {"name": "fisheye_fps", "default": "-1.", "description": "fisheye frame rate"},
     {
         "name": "enable_fisheye1",
         "default": "true",
@@ -121,125 +120,194 @@ configurable_parameters = [
         "description": "enable fisheye2 stream",
     },
     {
+        "name": "confidence_width",
+        "default": "-1",
+        "description": "confidence image width",
+    },
+    {
+        "name": "confidence_height",
+        "default": "-1",
+        "description": "confidence image height",
+    },
+    {
+        "name": "confidence_fps",
+        "default": "-1.",
+        "description": "confidence frame rate",
+    },
+    {
         "name": "enable_confidence",
         "default": "true",
-        "description": "enable depth stream",
+        "description": "enable confidence stream",
     },
-    {"name": "gyro_fps", "default": "0", "description": "''"},
-    {"name": "accel_fps", "default": "0", "description": "''"},
-    {"name": "enable_gyro", "default": "false", "description": "''"},
-    {"name": "enable_accel", "default": "false", "description": "''"},
-    {"name": "enable_pose", "default": "true", "description": "''"},
-    {"name": "pose_fps", "default": "200", "description": "''"},
-    {"name": "pointcloud.enable", "default": "false", "description": ""},
+    {"name": "gyro_fps", "default": "-1.", "description": "gyro frame rate"},
+    {"name": "accel_fps", "default": "-1.", "description": "accel frame rate"},
     {
-        "name": "pointcloud.stream_filter",
-        "default": "2",
+        "name": "color_qos",
+        "default": "SYSTEM_DEFAULT",
+        "description": "QoS profile name",
+    },
+    {
+        "name": "depth_qos",
+        "default": "SYSTEM_DEFAULT",
+        "description": "QoS profile name",
+    },
+    {
+        "name": "infra_qos",
+        "default": "SYSTEM_DEFAULT",
+        "description": "QoS profile name",
+    },
+    {
+        "name": "fisheye_qos",
+        "default": "SYSTEM_DEFAULT",
+        "description": "QoS profile name",
+    },
+    {
+        "name": "confidence_qos",
+        "default": "SYSTEM_DEFAULT",
+        "description": "QoS profile name",
+    },
+    {
+        "name": "pointcloud_qos",
+        "default": "SYSTEM_DEFAULT",
+        "description": "QoS profile name",
+    },
+    {"name": "accel_qos", "default": "SENSOR_DATA", "description": "QoS profile name"},
+    {
+        "name": "accel_info_qos",
+        "default": "SENSOR_DATA",
+        "description": "QoS profile name",
+    },
+    {"name": "gyro_qos", "default": "SENSOR_DATA", "description": "QoS profile name"},
+    {
+        "name": "gyro_info_qos",
+        "default": "SENSOR_DATA",
+        "description": "QoS profile name",
+    },
+    {
+        "name": "color_info_qos",
+        "default": "SENSOR_DATA",
+        "description": "QoS profile name",
+    },
+    {
+        "name": "depth_info_qos",
+        "default": "SENSOR_DATA",
+        "description": "QoS profile name",
+    },
+    {
+        "name": "infra1_info_qos",
+        "default": "SENSOR_DATA",
+        "description": "QoS profile name",
+    },
+    {
+        "name": "infra2_info_qos",
+        "default": "SENSOR_DATA",
+        "description": "QoS profile name",
+    },
+    {"name": "enable_gyro", "default": "false", "description": "enable gyro stream"},
+    {"name": "enable_accel", "default": "false", "description": "enable accel stream"},
+    {
+        "name": "hold_back_imu_for_frames",
+        "default": "false",
+        "description": "hold IMU samples until the matching frames arrive",
+    },
+    {
+        "name": "pointcloud_texture_stream",
+        "default": "RS2_STREAM_COLOR",
         "description": "texture stream for pointcloud",
     },
     {
-        "name": "pointcloud.stream_index_filter",
+        "name": "pointcloud_texture_index",
         "default": "0",
         "description": "texture stream index for pointcloud",
     },
-    {"name": "enable_sync", "default": "false", "description": "''"},
-    {"name": "align_depth.enable", "default": "false", "description": "''"},
-    {"name": "colorizer.enable", "default": "false", "description": "''"},
-    {"name": "clip_distance", "default": "-2.", "description": "''"},
-    {"name": "linear_accel_cov", "default": "0.01", "description": "''"},
-    {"name": "initial_reset", "default": "false", "description": "''"},
-    {"name": "allow_no_texture_points", "default": "false", "description": "''"},
-    {"name": "calib_odom_file", "default": "''", "description": "''"},
-    {"name": "pointcloud.ordered_pc", "default": "false", "description": ""},
+    {"name": "enable_sync", "default": "false", "description": "enable frame sync"},
+    {"name": "align_depth", "default": "false", "description": "align depth to color"},
+    {"name": "filters", "default": "''", "description": "comma separated filter list"},
+    {"name": "clip_distance", "default": "-2.", "description": "clip distance"},
+    {"name": "linear_accel_cov", "default": "0.01", "description": "accel covariance"},
+    {
+        "name": "angular_velocity_cov",
+        "default": "0.01",
+        "description": "gyro covariance",
+    },
+    {"name": "initial_reset", "default": "false", "description": "reset on start"},
+    {
+        "name": "allow_no_texture_points",
+        "default": "false",
+        "description": "allow points without texture",
+    },
+    {"name": "ordered_pc", "default": "false", "description": "ordered pointcloud"},
+    {"name": "calib_odom_file", "default": "''", "description": "T265 odometry calib"},
+    {
+        "name": "topic_odom_in",
+        "default": "''",
+        "description": "T265 wheel odometry topic",
+    },
     {
         "name": "publish_tf",
         "default": "true",
-        "description": "[bool] enable/disable publishing static & dynamic TF",
+        "description": "publish static & dynamic TF",
+    },
+    {
+        "name": "publish_odom_tf",
+        "default": "true",
+        "description": "publish odom TF (T265)",
     },
     {
         "name": "tf_publish_rate",
         "default": "0.0",
-        "description": "[double] rate in Hz for publishing dynamic TF",
+        "description": "dynamic TF rate in Hz",
     },
     {
         "name": "diagnostics_period",
         "default": "0.0",
-        "description": "Rate of publishing diagnostics. 0=Disabled",
-    },
-    {
-        "name": "decimation_filter.enable",
-        "default": "false",
-        "description": "Rate of publishing static_tf",
+        "description": "diagnostics rate, 0=disabled",
     },
     {
         "name": "rosbag_filename",
         "default": "''",
-        "description": "A realsense bagfile to run from as a device",
+        "description": "play a bagfile as device",
     },
     {
-        "name": "depth_module.exposure.1",
-        "default": "7500",
-        "description": "Depth module first exposure value. Used for hdr_merge filter",
-    },
-    {
-        "name": "depth_module.gain.1",
-        "default": "16",
-        "description": "Depth module first gain value. Used for hdr_merge filter",
-    },
-    {
-        "name": "depth_module.exposure.2",
-        "default": "1",
-        "description": "Depth module second exposure value. Used for hdr_merge filter",
-    },
-    {
-        "name": "depth_module.gain.2",
-        "default": "16",
-        "description": "Depth module second gain value. Used for hdr_merge filter",
-    },
-    {
-        "name": "depth_module.exposure",
-        "default": "8500",
-        "description": "Depth module manual exposure value",
-    },
-    {
-        "name": "depth_module.hdr_enabled",
-        "default": "false",
-        "description": "Depth module hdr enablement flag. Used for hdr_merge filter",
-    },
-    {
-        "name": "depth_module.enable_auto_exposure",
+        "name": "enable_pose",
         "default": "true",
-        "description": "enable/disable auto exposure for depth image",
+        "description": "enable pose stream (T265)",
     },
     {
-        "name": "hdr_merge.enable",
-        "default": "false",
-        "description": "hdr_merge filter enablement flag",
+        "name": "temporal.holes_fill",
+        "default": "0",
+        "description": "temporal filter holes fill",
+    },
+    {
+        "name": "stereo_module.exposure.1",
+        "default": "7500",
+        "description": "hdr_merge exposure 1",
+    },
+    {
+        "name": "stereo_module.gain.1",
+        "default": "16",
+        "description": "hdr_merge gain 1",
+    },
+    {
+        "name": "stereo_module.exposure.2",
+        "default": "1",
+        "description": "hdr_merge exposure 2",
+    },
+    {
+        "name": "stereo_module.gain.2",
+        "default": "16",
+        "description": "hdr_merge gain 2",
     },
     {
         "name": "wait_for_device_timeout",
         "default": "-1.",
-        "description": "Timeout for waiting for device to connect (Seconds)",
+        "description": "device wait timeout (s)",
     },
     {
         "name": "reconnect_timeout",
         "default": "6.",
-        "description": "Timeout(seconds) between consequtive reconnection attempts",
+        "description": "reconnect interval (s)",
     },
-    {"name": "publish_odom_tf", "default": "true", "description": "For T265"},
-    {"name": "accel_info_qos", "default": "SENSOR_DATA", "description": ""},
-    {"name": "accel_qos", "default": "SENSOR_DATA", "description": ""},
-    {"name": "color_info_qos", "default": "SENSOR_DATA", "description": ""},
-    {"name": "color_qos", "default": "SENSOR_DATA", "description": ""},
-    {"name": "depth_info_qos", "default": "SENSOR_DATA", "description": ""},
-    {"name": "depth_qos", "default": "SENSOR_DATA", "description": ""},
-    {"name": "gyro_info_qos", "default": "SENSOR_DATA", "description": ""},
-    {"name": "gyro_qos", "default": "SENSOR_DATA", "description": ""},
-    {"name": "infra1_info_qos", "default": "SENSOR_DATA", "description": ""},
-    {"name": "infra1_qos", "default": "SENSOR_DATA", "description": ""},
-    {"name": "infra2_info_qos", "default": "SENSOR_DATA", "description": ""},
-    {"name": "infra2_qos", "default": "SENSOR_DATA", "description": ""},
-    {"name": "pointcloud.pointcloud_qos", "default": "SENSOR_DATA", "description": ""},
 ]
 
 
@@ -267,7 +335,9 @@ def yaml_to_dict(path_to_yaml):
 
 def launch_setup(context, *args, **kwargs):
     _config_file = LaunchConfiguration("config_file").perform(context)
-    params_from_file = {} if _config_file == "''" else yaml_to_dict(_config_file)
+    params_from_file = (
+        {} if _config_file == "''" or _config_file == "" else yaml_to_dict(_config_file)
+    )
     params = set_configurable_parameters(configurable_parameters)
     # Only override frame IDs that are set, so the node keeps its own defaults
     # (derived from the namespace) for the rest.
@@ -277,7 +347,9 @@ def launch_setup(context, *args, **kwargs):
             params[frame_id_parameter] = frame_id
     log_level = "info"
     # Realsense
-    if (os.getenv("ROS_DISTRO") == "dashing") or (os.getenv("ROS_DISTRO") == "eloquent"):
+    if (os.getenv("ROS_DISTRO") == "dashing") or (
+        os.getenv("ROS_DISTRO") == "eloquent"
+    ):
         return [
             launch_ros.actions.Node(
                 package="realsense2_camera",
@@ -290,7 +362,11 @@ def launch_setup(context, *args, **kwargs):
                     params_from_file,
                 ],
                 output="screen",
-                arguments=["--ros-args", "--log-level", LaunchConfiguration("log_level")],
+                arguments=[
+                    "--ros-args",
+                    "--log-level",
+                    LaunchConfiguration("log_level"),
+                ],
             )
         ]
     else:
@@ -305,7 +381,11 @@ def launch_setup(context, *args, **kwargs):
                     params_from_file,
                 ],
                 output="screen",
-                arguments=["--ros-args", "--log-level", LaunchConfiguration("log_level")],
+                arguments=[
+                    "--ros-args",
+                    "--log-level",
+                    LaunchConfiguration("log_level"),
+                ],
                 emulate_tty=True,
             )
         ]
