@@ -345,11 +345,9 @@ def launch_setup(context, *args, **kwargs):
         frame_id = LaunchConfiguration(frame_id_parameter).perform(context)
         if frame_id:
             params[frame_id_parameter] = frame_id
-    log_level = "info"
+
     # Realsense
-    if (os.getenv("ROS_DISTRO") == "dashing") or (
-        os.getenv("ROS_DISTRO") == "eloquent"
-    ):
+    if (os.getenv("ROS_DISTRO") == "dashing") or (os.getenv("ROS_DISTRO") == "eloquent"):
         return [
             launch_ros.actions.Node(
                 package="realsense2_camera",
