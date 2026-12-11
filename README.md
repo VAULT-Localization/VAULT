@@ -43,8 +43,6 @@ Source ROS 2 in every new terminal:
 source /opt/ros/humble/setup.bash
 ```
 
-Optionally, install [Foxglove](https://foxglove.dev/download) to visualize the output.
-
 ## Installation
 
 1. Create the workspace:
