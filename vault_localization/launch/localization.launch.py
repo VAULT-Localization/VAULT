@@ -181,7 +181,11 @@ def generate_launch_description():
     ## EKF ##
     ekf_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(vault_localization_dir, "launch/ekf", "ekf.launch.py")
+            os.path.join(
+                vault_localization_dir,
+                "launch/ekf",
+                "ekf.launch.py",
+            )
         ),
         launch_arguments={
             "namespace": namespace,
@@ -192,7 +196,11 @@ def generate_launch_description():
 
     dual_ekf_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(vault_localization_dir, "launch/ekf", "dual_ekf.launch.py")
+            os.path.join(
+                vault_localization_dir,
+                "launch/ekf",
+                "dual_ekf.launch.py",
+            )
         ),
         launch_arguments={
             "namespace": namespace,
@@ -229,7 +237,9 @@ def generate_launch_description():
     icp_odometry_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
-                vault_localization_dir, "launch/visual_odometry", "icp_odometry.launch.py"
+                vault_localization_dir,
+                "launch/visual_odometry",
+                "icp_odometry.launch.py",
             )
         ),
         launch_arguments={"namespace": namespace}.items(),

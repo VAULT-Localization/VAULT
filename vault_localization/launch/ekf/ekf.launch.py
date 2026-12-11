@@ -27,7 +27,9 @@ def generate_launch_description():
 
     namespace = LaunchConfiguration("namespace")
     namespace_cmd = DeclareLaunchArgument(
-        "namespace", default_value="vault", description="Vault namespace"
+        "namespace",
+        default_value="vault",
+        description="Vault namespace",
     )
 
     use_sim_time = LaunchConfiguration("use_sim_time")
@@ -54,8 +56,9 @@ def generate_launch_description():
     ekf_cmd = Node(
         package="robot_localization",
         executable="ekf_node",
-        name="ekf_odom_filter_node",
-        output="log",
+        name="ekf_odom_node",
+        namespace=namespace,
+        output="both",
         parameters=[configured_params],
         remappings=[
             ("odometry/filtered", "odom"),

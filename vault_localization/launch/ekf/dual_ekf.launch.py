@@ -85,9 +85,9 @@ def generate_launch_description():
             Node(
                 package="robot_localization",
                 executable="ekf_node",
-                name="ekf_odom_filter_node",
+                name="ekf_odom_node",
                 namespace=namespace,
-                output="screen",
+                output="both",
                 parameters=[ekf_odom_params],
                 remappings=[
                     # pubs
@@ -98,9 +98,9 @@ def generate_launch_description():
             Node(
                 package="robot_localization",
                 executable="ekf_node",
-                name="ekf_map_filter_node",
+                name="ekf_map_node",
                 namespace=namespace,
-                output="screen",
+                output="both",
                 parameters=[ekf_map_params],
                 remappings=[
                     # pubs
@@ -113,7 +113,7 @@ def generate_launch_description():
                 executable="navsat_transform_node",
                 name="navsat_transform",
                 namespace=namespace,
-                output="screen",
+                output="both",
                 parameters=[navsat_params],
                 remappings=[
                     # subs

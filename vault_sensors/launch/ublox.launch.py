@@ -52,7 +52,13 @@ def generate_launch_description():
                 output="screen",
                 parameters=[
                     str(config),
-                    {"device": device, "frame_id": "ublox_rtk_link"},
+                    {
+                        "device": device,
+                        "frame_id": "ublox_rtk_link",
+                    },
+                ],
+                remappings=[
+                    ("/rtcm", "rtcm"),
                 ],
                 respawn=True,
                 respawn_delay=5.0,
@@ -74,7 +80,11 @@ def generate_launch_description():
                         "rtcm_frame_id": "gps",
                     }
                 ],
-                remappings=[("rtcm", "rtcm"), ("fix", "fix_filtered"), ("nmea", "nmea")],
+                remappings=[
+                    ("rtcm", "rtcm"),
+                    ("fix", "fix_filtered"),
+                    ("nmea", "nmea"),
+                ],
             ),
         ]
     )

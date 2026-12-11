@@ -19,8 +19,9 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
 
 
 def generate_launch_description():
@@ -47,7 +48,9 @@ def generate_launch_description():
     t265_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
-                get_package_share_directory("vault_sensors"), "launch", "t265.launch.py"
+                get_package_share_directory("vault_sensors"),
+                "launch",
+                "t265.launch.py",
             )
         ),
         launch_arguments={
@@ -59,7 +62,9 @@ def generate_launch_description():
     d435i_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
-                get_package_share_directory("vault_sensors"), "launch", "d435i.launch.py"
+                get_package_share_directory("vault_sensors"),
+                "launch",
+                "d435i.launch.py",
             )
         ),
         launch_arguments={
@@ -73,10 +78,15 @@ def generate_launch_description():
     ubx_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
-                get_package_share_directory("vault_sensors"), "launch", "ublox.launch.py"
+                get_package_share_directory("vault_sensors"),
+                "launch",
+                "ublox.launch.py",
             )
         ),
         launch_arguments={"namespace": namespace}.items(),
+        condition=IfCondition(
+            PythonExpression([os.getenv("USE_GPS", default="True").lower()])
+        ),
     )
 
     imu_hfi_a9_cmd = IncludeLaunchDescription(
