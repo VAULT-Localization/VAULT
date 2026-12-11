@@ -84,9 +84,7 @@ def generate_launch_description():
             )
         ),
         launch_arguments={"namespace": namespace}.items(),
-        condition=IfCondition(
-            PythonExpression([os.getenv("USE_GPS", default="True").lower()])
-        ),
+        condition=IfCondition(PythonExpression([os.getenv("USE_GPS", default="True")])),
     )
 
     imu_hfi_a9_cmd = IncludeLaunchDescription(
