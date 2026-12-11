@@ -111,7 +111,7 @@ def generate_launch_description():
             ("rgb/image", "d435i/color/image_raw"),
             ("rgb/camera_info", "d435i/color/camera_info"),
             ("depth/image", "d435i/depth/image_rect_raw"),
-            ("imu", "imu"),
+            ("imu", "imu/data"),
             ("odom", "odom"),
             ("odom_info", "odom_info"),
             ("goal", "goal_pose"),

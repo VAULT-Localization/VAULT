@@ -14,6 +14,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 
+import os
 from launch import LaunchDescription
 from launch.substitutions import (
     LaunchConfiguration,
@@ -21,10 +22,12 @@ from launch.substitutions import (
 )
 from launch_ros.actions import Node
 from launch.actions import DeclareLaunchArgument
+from ament_index_python.packages import get_package_share_directory
 
 
 def generate_launch_description():
     namespace = LaunchConfiguration("namespace")
+    config_dir = os.path.join(get_package_share_directory("vault_sensors"), "config")
 
     return LaunchDescription(
         [
@@ -145,6 +148,34 @@ def generate_launch_description():
                     {"sensor_pose_roll": LaunchConfiguration("sensor_pose_roll")},
                 ],
                 remappings=[("/tf", "/tf"), ("/tf_static", "/tf_static")],
+            ),
+            # Fuse the HFI-A9 magnetometer into the orientation estimate.
+            # Raw data stays on <publish_topic>; filtered data goes to
+            # <publish_topic>/data.
+            Node(
+                package="imu_filter_madgwick",
+                executable="imu_filter_madgwick_node",
+                name="imu_filter_hfi_a9",
+                namespace=namespace,
+                output="screen",
+                parameters=[os.path.join(config_dir, "imu_filter_hfi_a9.yaml")],
+                remappings=[
+                    ("imu/data_raw", LaunchConfiguration("publish_topic")),
+                    (
+                        "imu/mag",
+                        [
+                            LaunchConfiguration("publish_topic"),
+                            TextSubstitution(text="/mag"),
+                        ],
+                    ),
+                    (
+                        "imu/data",
+                        [
+                            LaunchConfiguration("publish_topic"),
+                            TextSubstitution(text="/data"),
+                        ],
+                    ),
+                ],
             ),
         ]
     )
